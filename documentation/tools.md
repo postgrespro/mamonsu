@@ -74,7 +74,7 @@ mamonsu bootstrap [-M mamonsu_user]
 Bootstraps _mamonsu_. This command can take the following options:
 
 **-M**  
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Specify a non-privileged user that will own all _mamonsu_ objects and processes.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Specify a non-privileged user for _mamonsu_ to connect to PostgreSQL with.
 
 **-x/--create-extensions**  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Creates additional extensions and functions for collecting metrics using these extensions objects (currently, installation of `pg_buffercache` extension and setting of `pg_stat_statements`, `pg_wait_sampling` and `pgpro_stats` extensions).  
@@ -87,6 +87,12 @@ Bootstraps _mamonsu_. This command can take the following options:
 
 **connection_options**  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Provides optional command-line connection parameters.
+
+Bootstrapping creates the *mamonsu* schema with monitoring functions and service tables in the target database. Everything is owned by the superuser running the bootstrap; the *mamonsu* user only gets the privileges needed to collect metrics: `USAGE` on the *mamonsu* schema, `SELECT` on the *mamonsu.config* table, `SELECT` and `UPDATE` on the *mamonsu.timestamp_master_3_5_18* table (the name includes the _mamonsu_ version), and `EXECUTE` on the monitoring functions.
+
+On PostgreSQL 10+, the *mamonsu* user is also granted the `pg_monitor` role, and the monitoring functions read statistics through these privileges. No privileged roles are created: the monitoring user never gets file-access or superuser-level rights.
+
+Running the bootstrap again is safe: it recreates the functions and reapplies this ownership. After upgrading _mamonsu_, run it again to apply the same model to an existing installation.
 
 ## export
 Syntax:

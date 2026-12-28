@@ -103,6 +103,9 @@ jobs:
       - name: Test MAMONSU BOOTSTRAP
         run: docker exec $( echo "${{ matrix.docker_os }}" | sed 's/://' | sed 's/\.//' ) bash /mamonsu/github-actions-tests/tools/bootstrap.sh
 
+      - name: Test MAMONSU BOOTSTRAP SECURITY
+        run: docker exec $( echo "${{ matrix.docker_os }}" | sed 's/://' | sed 's/\.//' ) bash /mamonsu/github-actions-tests/tools/bootstrap_security.sh
+
       - name: Test MAMONSU AGENT
         run: docker exec $( echo "${{ matrix.docker_os }}" | sed 's/://' | sed 's/\.//' ) bash /mamonsu/github-actions-tests/tools/agent.sh
 

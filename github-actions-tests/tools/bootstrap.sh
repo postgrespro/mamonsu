@@ -51,9 +51,9 @@ function check_db_objects() {
   fi
   echo "MAMONSU_USER = $MAMONSU_USER, MAMONSU_DB = $MAMONSU_DB"
 
-  $PSQL $DB -c "\dt mamonsu.config" | grep "mamonsu.*config.*table.*$MAMONSU_USER"  || exit 11
+  $PSQL $DB -c "\dt mamonsu.config" | grep "mamonsu.*config.*table"  || exit 11
   MAMONSU_TIMESTAMP_NAME=`echo $MAMONSU_VERSION | sed 's/\./\_/g'`
-  $PSQL $DB -c "\dt mamonsu.timestamp_master_$MAMONSU_TIMESTAMP_NAME" | grep  "mamonsu.*timestamp_master_$MAMONSU_TIMESTAMP_NAME.*table.*$MAMONSU_USER"  || exit 11
+  $PSQL $DB -c "\dt mamonsu.timestamp_master_$MAMONSU_TIMESTAMP_NAME" | grep  "mamonsu.*timestamp_master_$MAMONSU_TIMESTAMP_NAME.*table"  || exit 11
 
   $PSQL $DB -c "\df mamonsu.archive_command_files" | grep  "mamonsu.*archive_command_files"  || exit 11
   $PSQL $DB -c "\df mamonsu.archive_stat" | grep  "mamonsu.*archive_stat"  || exit 11
