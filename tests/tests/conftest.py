@@ -1,5 +1,6 @@
 import os
 import subprocess
+import time
 
 import pytest
 from docker.models.containers import Container
@@ -52,6 +53,19 @@ def docker_compose(config: Config, request) -> None:
         ],
         check=True,
     )
+
+    poll = 'psql -U postgres -d mamonsu_test_db -t -A -c "SELECT count(*) FROM mamonsu.config"'
+    for _ in range(120):
+        ready = subprocess.run(
+            ["docker", "exec", "mamonsu-pg", "bash", "-c", poll],
+            capture_output=True,
+        )
+        if ready.returncode == 0 and ready.stdout.strip() != b"0":
+            break
+        time.sleep(1)
+    else:
+        raise RuntimeError("mamonsu-pg container did not finish its bootstrap")
+
     yield  # noqa
     subprocess.run(
         [

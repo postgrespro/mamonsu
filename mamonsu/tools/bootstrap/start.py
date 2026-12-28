@@ -166,11 +166,11 @@ def fill_query_params(queries):
             'wal_lsn' if Pooler.server_version_greater('10.0') else 'xlog_location',
             'waiting' if Pooler.server_version_less('9.6.0') else 'case when wait_event_type is null then false '
                                                                   ' else true end  as waiting',
-            'coalesce((pg_wal_lsn_diff(pg_current_wal_lsn(), sent_lsn))::bigint, 0) AS send_lag, '
-            'coalesce((pg_wal_lsn_diff(sent_lsn, flush_lsn))::bigint, 0) AS receive_lag, '
-            'coalesce((pg_wal_lsn_diff(sent_lsn, write_lsn))::bigint, 0) AS write_lag, '
-            'coalesce((pg_wal_lsn_diff(write_lsn, flush_lsn))::bigint, 0) AS flush_lag, '
-            'coalesce((pg_wal_lsn_diff(flush_lsn, replay_lsn))::bigint, 0) AS replay_lag,' if Pooler.server_version_greater('10.0') else '',
+            'coalesce((pg_catalog.pg_wal_lsn_diff(pg_catalog.pg_current_wal_lsn(), sent_lsn))::bigint, 0) AS send_lag, '
+            'coalesce((pg_catalog.pg_wal_lsn_diff(sent_lsn, flush_lsn))::bigint, 0) AS receive_lag, '
+            'coalesce((pg_catalog.pg_wal_lsn_diff(sent_lsn, write_lsn))::bigint, 0) AS write_lag, '
+            'coalesce((pg_catalog.pg_wal_lsn_diff(write_lsn, flush_lsn))::bigint, 0) AS flush_lag, '
+            'coalesce((pg_catalog.pg_wal_lsn_diff(flush_lsn, replay_lsn))::bigint, 0) AS replay_lag,' if Pooler.server_version_greater('10.0') else '',
             'wal_lsn' if Pooler.server_version_greater('10.0') else 'xlog_location',
             'send_lag BIGINT, receive_lag BIGINT, write_lag BIGINT, flush_lag BIGINT, replay_lag BIGINT,' if Pooler.server_version_greater('10.0')
             else '',
@@ -240,15 +240,15 @@ def run_deploy():
                 if Pooler.extension_installed("pgpro_stats") and Pooler.extension_version_greater("pgpro_stats", "1.8"):
                     statements_items = [x[1] for x in Statements.Items_pgpro_stats_1_8] + [x[1] for x in Statements.Items_pg_13]
                     statements_columns = [x[0][x[0].find("[")+1:x[0].find("]")] for x in Statements.Items_pgpro_stats_1_8] + [x[0][x[0].find("[")+1:x[0].find("]")] for x in Statements.Items_pg_13]
-                    bootstrap_extension_queries = CreateStatementsFunctionsSQL.format(
-                        columns=" bigint, ".join(statements_columns) + " bigint", metrics=(", ".join(statements_items)))
+                    bootstrap_extension_queries = fill_query_params(CreateStatementsFunctionsSQL.format(
+                        columns=" bigint, ".join(statements_columns) + " bigint", metrics=(", ".join(statements_items))))
                     Pooler.query(bootstrap_extension_queries)
                 elif Pooler.server_version_greater("12"):
                     statements_items = [x[1] for x in Statements.Items] + ([x[1] for x in Statements.Items_pg_13] if Pooler.server_version_greater("13") else [])
                     statements_items[5] = statements_items[5].format("total_exec_time+total_plan_time")
                     statements_columns = [x[0][x[0].find("[")+1:x[0].find("]")] for x in Statements.Items] + ([x[0][x[0].find("[")+1:x[0].find("]")] for x in Statements.Items_pg_13] if Pooler.server_version_greater("13") else [])
-                    bootstrap_extension_queries = CreateStatementsFunctionsSQL.format(
-                        columns=" bigint, ".join(statements_columns) + " bigint", metrics=(", ".join(statements_items)))
+                    bootstrap_extension_queries = fill_query_params(CreateStatementsFunctionsSQL.format(
+                        columns=" bigint, ".join(statements_columns) + " bigint", metrics=(", ".join(statements_items))))
                     Pooler.query(bootstrap_extension_queries)
         except Exception as e:
             sys.stderr.write(
